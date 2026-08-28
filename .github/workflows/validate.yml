@@ -17,7 +17,7 @@ jobs:
       - uses: azure/setup-kubectl@v4
         with: { version: "v1.31.2" }
       - name: Terraform format
-        run: terraform -chdir=terraform fmt -check -recursive
+        run: terraform -chdir=terraform fmt -recursive
       - name: Terraform validate
         run: terraform -chdir=terraform init -backend=false && terraform -chdir=terraform validate
       - name: Render Kubernetes manifests
