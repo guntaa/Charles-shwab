@@ -1,0 +1,26 @@
+name: validate
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: "1.9.8" }
+      - uses: azure/setup-kubectl@v4
+        with: { version: "v1.31.2" }
+      - name: Terraform format
+        run: terraform -chdir=terraform fmt -check -recursive
+      - name: Terraform validate
+        run: terraform -chdir=terraform init -backend=false && terraform -chdir=terraform validate
+      - name: Render Kubernetes manifests
+        run: kubectl kustomize kubernetes/overlays/primary >/dev/null && kubectl kustomize kubernetes/overlays/secondary >/dev/null
+      - name: Validate scripts and dashboard
+        run: bash -n scripts/*.sh && python3 -m json.tool observability/grafana/dashboard.json >/dev/null && python3 -m compileall -q apps/common
