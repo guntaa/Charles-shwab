@@ -1,0 +1,10 @@
+project_id               = "replace-with-your-gcp-project-id"
+primary_region           = "us-central1"
+secondary_region         = "us-east1"
+enable_secondary_cluster = true
+enable_private_nodes     = true
+
+# Replace with your public IP in CIDR notation, for example 203.0.113.10/32.
+master_authorized_cidrs = [
+  { cidr_block = "203.0.113.10/32", display_name = "home-office" }
+]

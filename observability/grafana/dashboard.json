@@ -1,0 +1,54 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "title": "Application error rate",
+      "type": "timeseries",
+      "datasource": {"type": "grafana-bigquery-datasource", "uid": "bigquery"},
+      "targets": [{"refId": "A", "format": 0, "rawQuery": true, "rawSql": "SELECT TIMESTAMP_BUCKET(timestamp, INTERVAL 5 MINUTE) AS time, JSON_VALUE(TO_JSON_STRING(jsonPayload), '$.service') AS metric, 100 * SAFE_DIVIDE(COUNTIF(SAFE_CAST(JSON_VALUE(TO_JSON_STRING(jsonPayload), '$.status') AS INT64) >= 500), COUNT(*)) AS value FROM `${project}.gke_observability.k8s_container` WHERE $__timeFilter(timestamp) GROUP BY time, metric ORDER BY time"}],
+      "fieldConfig": {"defaults": {"unit": "percent"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
+    },
+    {
+      "title": "Pod restarts by namespace",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (namespace) (increase(kube_pod_container_status_restarts_total[15m]))", "legendFormat": "{{namespace}}"}],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+    },
+    {
+      "title": "Request latency p50 / p95 / p99",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "histogram_quantile(0.50, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p50 {{service}}"},
+        {"refId": "B", "expr": "histogram_quantile(0.95, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p95 {{service}}"},
+        {"refId": "C", "expr": "histogram_quantile(0.99, sum by (le, service) (rate(http_request_duration_seconds_bucket[5m])))", "legendFormat": "p99 {{service}}"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+    },
+    {
+      "title": "Pod CPU and memory utilization",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"assessment\",container!=\"\"}[5m]))", "legendFormat": "CPU {{pod}}"},
+        {"refId": "B", "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"assessment\",container!=\"\"})", "legendFormat": "Memory {{pod}}"}
+      ],
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["gke", "assessment", "observability"],
+  "templating": {"list": [{"name": "project", "type": "constant", "query": "REPLACE_WITH_PROJECT_ID", "current": {"text": "REPLACE_WITH_PROJECT_ID", "value": "REPLACE_WITH_PROJECT_ID"}}]},
+  "time": {"from": "now-6h", "to": "now"},
+  "title": "GKE Multi-Cluster Application Observability",
+  "uid": "gke-assessment",
+  "version": 1
+}

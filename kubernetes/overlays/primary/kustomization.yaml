@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+images:
+  - name: web-a
+    newName: REGION-docker.pkg.dev/PROJECT_ID/assessment/web-a
+    newTag: 1.0.0
+  - name: web-b
+    newName: REGION-docker.pkg.dev/PROJECT_ID/assessment/web-b
+    newTag: 1.0.0
+commonLabels:
+  cluster: primary
