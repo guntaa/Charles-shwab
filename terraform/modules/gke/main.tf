@@ -38,7 +38,7 @@ resource "google_container_cluster" "this" {
     enable_components = ["SYSTEM_COMPONENTS", "APISERVER", "SCHEDULER", "CONTROLLER_MANAGER", "STORAGE", "POD", "DEPLOYMENT", "STATEFULSET", "DAEMONSET", "HPA"]
     managed_prometheus { enabled = true }
   }
-  logging_config { enable_components = ["SYSTEM_COMPONENTS", "WORKLOADS", "API_SERVER", "SCHEDULER", "CONTROLLER_MANAGER"] }
+  logging_config { enable_components = ["SYSTEM_COMPONENTS", "WORKLOADS", "APISERVER", "SCHEDULER", "CONTROLLER_MANAGER"] }
   addons_config {
     horizontal_pod_autoscaling { disabled = false }
     http_load_balancing        { disabled = false }
